@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
@@ -15,12 +14,7 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = Role::query()
-            ->withCount('permissions')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.roles.index', compact('roles'));
+        return view('admin.roles.index');
     }
 
     /**
@@ -28,9 +22,7 @@ class RoleController extends Controller
      */
     public function create()
     {
-        $permissions = Permission::orderBy('name')->get();
-
-        return view('admin.roles.create', compact('permissions'));
+        return view('admin.roles.create');
     }
 
     /**
@@ -58,11 +50,7 @@ class RoleController extends Controller
      */
     public function edit(Role $role)
     {
-        $permissions = Permission::orderBy('name')->get();
-
-        $role->load('permissions');
-
-        return view('admin.roles.edit', compact('role', 'permissions'));
+        return view('admin.roles.edit', compact('role'));
     }
 
     /**

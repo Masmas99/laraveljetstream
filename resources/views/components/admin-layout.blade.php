@@ -63,6 +63,7 @@
                     <p class="text-sm font-medium text-gray-500">{{ $title }}</p>
 
                     <a href="{{ route('profile.show') }}"
+                       wire:navigate
                        class="ml-auto flex items-center gap-3 rounded-full border border-gray-200 py-1 pl-1 pr-3 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-900">
                         <span class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gray-900 text-xs font-semibold text-white">
                             @if ($user->profile_photo_path)

@@ -28,20 +28,38 @@ window.showToast = (message, icon = 'success') => {
     });
 };
 
-const onReady = (callback) => {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', callback, { once: true });
-    } else {
-        callback();
-    }
+window.confirmAction = async ({
+    title = 'Konfirmasi tindakan',
+    text = '',
+    icon = 'warning',
+    confirmButtonText = 'Ya, lanjutkan',
+    cancelButtonText = 'Batal',
+} = {}) => {
+    const result = await Swal.fire({
+        title,
+        text,
+        icon,
+        showCancelButton: true,
+        confirmButtonText,
+        cancelButtonText,
+        confirmButtonColor: '#111827',
+        cancelButtonColor: '#6b7280',
+        reverseButtons: true,
+        focusCancel: true,
+        heightAuto: false,
+    });
+
+    return result.isConfirmed;
 };
 
-onReady(() => {
+const showFlashMessages = () => {
     const flash = document.getElementById('flash-data');
 
-    if (!flash) {
+    if (!flash || flash.dataset.shown === 'true') {
         return;
     }
+
+    flash.dataset.shown = 'true';
 
     const statusMessages = {
         'verification-link-sent': 'Tautan verifikasi baru telah dikirim ke email Anda.',
@@ -62,7 +80,19 @@ onReady(() => {
     if (validation && !error) {
         window.showToast(validation, 'warning');
     }
-});
+};
+
+const onReady = (callback) => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', callback, { once: true });
+    } else {
+        callback();
+    }
+};
+
+onReady(showFlashMessages);
+
+document.addEventListener('livewire:navigated', showFlashMessages);
 
 document.addEventListener('livewire:init', () => {
     window.Livewire.on('saved', () => {
@@ -76,6 +106,12 @@ document.addEventListener('livewire:init', () => {
     window.Livewire.on('created', () => {
         window.showToast('Data berhasil dibuat.', 'success');
     });
+
+    window.Livewire.on('notify', (payload) => {
+        const data = payload?.detail ?? payload ?? {};
+
+        window.showToast(data.message, data.type ?? 'success');
+    });
 });
 
 document.addEventListener('submit', async (event) => {
@@ -87,21 +123,12 @@ document.addEventListener('submit', async (event) => {
 
     event.preventDefault();
 
-    const result = await Swal.fire({
+    const confirmed = await window.confirmAction({
         title: form.dataset.confirmTitle || 'Konfirmasi tindakan',
         text: form.dataset.confirm,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Ya, lanjutkan',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#111827',
-        cancelButtonColor: '#6b7280',
-        reverseButtons: true,
-        focusCancel: true,
-        heightAuto: false,
     });
 
-    if (result.isConfirmed) {
+    if (confirmed) {
         form.dataset.confirmed = 'true';
         form.submit();
     }

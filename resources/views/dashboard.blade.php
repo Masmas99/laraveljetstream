@@ -38,6 +38,7 @@
             </div>
 
             <a href="{{ route('profile.show') }}"
+               wire:navigate
                class="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 sm:self-auto">
                 <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Z" />
@@ -100,7 +101,7 @@
                             <p class="text-sm font-medium text-gray-900">Kata sandi</p>
                             <p class="mt-0.5 text-sm text-gray-500">Perbarui kata sandi bila diperlukan.</p>
                         </div>
-                        <a href="{{ route('profile.show') }}" class="shrink-0 text-sm font-medium text-gray-900 underline-offset-4 hover:underline">Ubah</a>
+                        <a href="{{ route('profile.show') }}" wire:navigate class="shrink-0 text-sm font-medium text-gray-900 underline-offset-4 hover:underline">Ubah</a>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 py-4">
@@ -108,7 +109,7 @@
                             <p class="text-sm font-medium text-gray-900">Sesi browser</p>
                             <p class="mt-0.5 text-sm text-gray-500">Keluar dari perangkat yang tidak dikenal.</p>
                         </div>
-                        <a href="{{ route('profile.show') }}" class="shrink-0 text-sm font-medium text-gray-900 underline-offset-4 hover:underline">Kelola</a>
+                        <a href="{{ route('profile.show') }}" wire:navigate class="shrink-0 text-sm font-medium text-gray-900 underline-offset-4 hover:underline">Kelola</a>
                     </div>
                 </div>
             </section>
@@ -122,6 +123,7 @@
 
                 <div class="p-2">
                     <a href="{{ route('profile.show') }}"
+                       wire:navigate
                        class="flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-900">
                         <span class="flex items-center gap-3 text-sm font-medium text-gray-900">
                             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -135,6 +137,7 @@
                     </a>
 
                     <a href="{{ route('profile.show') }}"
+                       wire:navigate
                        class="flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-900">
                         <span class="flex items-center gap-3 text-sm font-medium text-gray-900">
                             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">

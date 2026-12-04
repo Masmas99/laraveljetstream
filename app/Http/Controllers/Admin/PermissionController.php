@@ -14,12 +14,7 @@ class PermissionController extends Controller
      */
     public function index()
     {
-        $permissions = Permission::query()
-            ->withCount('roles')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.permissions.index', compact('permissions'));
+        return view('admin.permissions.index');
     }
 
     /**
