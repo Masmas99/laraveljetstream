@@ -1,5 +1,8 @@
 import './bootstrap';
+import './echo';
+import DataTable from 'datatables.net';
 import Swal from 'sweetalert2';
+import './chat';
 
 window.Swal = Swal;
 
@@ -132,4 +135,185 @@ document.addEventListener('submit', async (event) => {
         form.dataset.confirmed = 'true';
         form.submit();
     }
+});
+
+const employeeTableLanguage = {
+    search: 'Cari:',
+    searchPlaceholder: 'Cari nama, NIK, atau alamat',
+    thousands: '.',
+    decimal: ',',
+    lengthMenu: 'Tampilkan _MENU_ data',
+    info: 'Menampilkan _START_–_END_ dari _TOTAL_ karyawan',
+    infoEmpty: 'Tidak ada karyawan',
+    infoFiltered: '(difilter dari _MAX_ total karyawan)',
+    zeroRecords: 'Karyawan tidak ditemukan.',
+    emptyTable: 'Belum ada data karyawan.',
+    loadingRecords: 'Memuat data...',
+    processing: 'Memuat data...',
+    paginate: {
+        first: 'Pertama',
+        last: 'Terakhir',
+        next: 'Berikutnya',
+        previous: 'Sebelumnya',
+    },
+    aria: {
+        sortAscending: ': aktifkan untuk mengurutkan naik',
+        sortDescending: ': aktifkan untuk mengurutkan turun',
+        paginate: {
+            first: 'Halaman pertama',
+            previous: 'Halaman sebelumnya',
+            next: 'Halaman berikutnya',
+            last: 'Halaman terakhir',
+            number: 'Halaman ',
+        },
+    },
+};
+
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('employeesTable', (config = {}) => ({
+        table: null,
+
+        init() {
+            this.table = new DataTable(this.$refs.table, {
+                processing: true,
+                serverSide: true,
+                autoWidth: false,
+                pageLength: 20,
+                lengthMenu: [10, 20, 50, 100],
+                order: [],
+                searchDelay: 400,
+                ajax: {
+                    url: config.dataUrl,
+                    type: 'GET',
+                    error: () => window.showToast('Gagal memuat data karyawan.', 'error'),
+                },
+                columns: [
+                    {
+                        data: 'name',
+                        render: (data, type) => {
+                            if (type !== 'display') {
+                                return data;
+                            }
+
+                            const name = DataTable.util.escapeHtml(data ?? '');
+                            const initial = DataTable.util.escapeHtml(
+                                (data ?? '').trim().charAt(0).toUpperCase(),
+                            );
+
+                            return `<div class="flex items-center gap-3">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600">${initial}</span>
+                                <span class="font-medium text-gray-900">${name}</span>
+                            </div>`;
+                        },
+                    },
+                    {
+                        data: 'nik',
+                        render: DataTable.render.text(),
+                    },
+                    {
+                        data: 'address',
+                        render: DataTable.render.text(),
+                        className: 'max-w-md',
+                    },
+                    {
+                        data: null,
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-right',
+                        render: (data, type, row) => {
+                            if (type !== 'display') {
+                                return '';
+                            }
+
+                            const actions = [];
+
+                            if (config.canUpdate && row.edit_url) {
+                                actions.push(`<a href="${DataTable.util.escapeHtml(row.edit_url)}"
+                                    wire:navigate
+                                    class="font-medium text-gray-700 underline-offset-4 transition hover:text-gray-900 hover:underline">Edit</a>`);
+                            }
+
+                            if (config.canDelete) {
+                                actions.push(`<button type="button"
+                                    data-employee-delete="${Number(row.id)}"
+                                    class="font-medium text-red-600 underline-offset-4 transition hover:text-red-700 hover:underline">Hapus</button>`);
+                            }
+
+                            return actions.length
+                                ? `<div class="flex items-center justify-end gap-4">${actions.join('')}</div>`
+                                : '<span class="text-gray-300">&mdash;</span>';
+                        },
+                    },
+                ],
+                layout: {
+                    topStart: 'pageLength',
+                    topEnd: 'search',
+                    bottomStart: 'info',
+                    bottomEnd: 'paging',
+                },
+                language: employeeTableLanguage,
+            });
+
+            this.onEmployeeTableClick = (event) => this.handleEmployeeTableClick(event);
+            this.$el.addEventListener('click', this.onEmployeeTableClick);
+        },
+
+        destroy() {
+            this.$el.removeEventListener('click', this.onEmployeeTableClick);
+
+            if (this.table) {
+                this.table.destroy();
+                this.table = null;
+            }
+        },
+
+        async handleEmployeeTableClick(event) {
+            const button = event.target.closest('[data-employee-delete]');
+
+            if (!button || !this.table) {
+                return;
+            }
+
+            const row = this.table.row(button.closest('tr')).data();
+
+            if (!row) {
+                return;
+            }
+
+            const confirmed = await window.confirmAction({
+                title: 'Hapus karyawan?',
+                text: `Karyawan ${row.name} akan dihapus permanen.`,
+                confirmButtonText: 'Ya, hapus',
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                const { data } = await window.axios.delete(
+                    config.deleteUrl.replace('__ID__', row.id),
+                    { headers: { Accept: 'application/json' } },
+                );
+
+                window.showToast(data.message ?? 'Karyawan berhasil dihapus.', 'success');
+
+                const info = this.table.page.info();
+                const rowCount = this.table.rows({ page: 'current' }).count();
+
+                if (rowCount <= 1 && info.page > 0) {
+                    this.table.page(info.page - 1).draw('page');
+                } else {
+                    this.table.ajax.reload(null, false);
+                }
+            } catch (error) {
+                const message = error.response?.data?.message ?? 'Gagal menghapus karyawan.';
+                window.showToast(message, 'error');
+            } finally {
+                button.disabled = false;
+            }
+        },
+    }));
 });

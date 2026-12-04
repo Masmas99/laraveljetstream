@@ -19,6 +19,12 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $permissions = [
             'dashboard.view',
+            'chat.view',
+            'chat.send',
+            'employees.view',
+            'employees.create',
+            'employees.update',
+            'employees.delete',
             'users.view',
             'users.create',
             'users.update',
@@ -43,6 +49,12 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin = Role::findOrCreate('admin', 'web');
         $admin->syncPermissions([
             'dashboard.view',
+            'chat.view',
+            'chat.send',
+            'employees.view',
+            'employees.create',
+            'employees.update',
+            'employees.delete',
             'users.view',
             'users.create',
             'users.update',

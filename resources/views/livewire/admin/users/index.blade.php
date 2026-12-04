@@ -122,10 +122,6 @@
             </table>
         </div>
 
-        @if ($users->hasPages())
-            <div class="border-t border-gray-100 px-6 py-4">
-                {{ $users->links() }}
-            </div>
-        @endif
+        {{ $users->links('livewire.admin.partials.pagination') }}
     </div>
 </div>

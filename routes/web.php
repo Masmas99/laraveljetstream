@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\ChatController;
+use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
@@ -19,6 +21,52 @@ Route::middleware([
     })->middleware('can:dashboard.view')->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        // Chat
+        Route::get('chat', [ChatController::class, 'index'])
+            ->middleware('can:chat.view')
+            ->name('chat.index');
+        Route::get('chat/conversations', [ChatController::class, 'conversations'])
+            ->middleware('can:chat.view')
+            ->name('chat.conversations');
+        Route::post('chat/conversations', [ChatController::class, 'start'])
+            ->middleware('can:chat.view')
+            ->name('chat.start');
+        Route::get('chat/users', [ChatController::class, 'users'])
+            ->middleware('can:chat.view')
+            ->name('chat.users');
+        Route::get('chat/{conversation}/messages', [ChatController::class, 'messages'])
+            ->middleware('can:chat.view')
+            ->name('chat.messages');
+        Route::post('chat/{conversation}/messages', [ChatController::class, 'storeMessage'])
+            ->middleware('can:chat.send')
+            ->name('chat.messages.store');
+        Route::post('chat/{conversation}/read', [ChatController::class, 'markRead'])
+            ->middleware('can:chat.view')
+            ->name('chat.read');
+
+        // Employees
+        Route::get('employees', [EmployeeController::class, 'index'])
+            ->middleware('can:employees.view')
+            ->name('employees.index');
+        Route::get('employees/data', [EmployeeController::class, 'data'])
+            ->middleware('can:employees.view')
+            ->name('employees.data');
+        Route::get('employees/create', [EmployeeController::class, 'create'])
+            ->middleware('can:employees.create')
+            ->name('employees.create');
+        Route::post('employees', [EmployeeController::class, 'store'])
+            ->middleware('can:employees.create')
+            ->name('employees.store');
+        Route::get('employees/{employee}/edit', [EmployeeController::class, 'edit'])
+            ->middleware('can:employees.update')
+            ->name('employees.edit');
+        Route::put('employees/{employee}', [EmployeeController::class, 'update'])
+            ->middleware('can:employees.update')
+            ->name('employees.update');
+        Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])
+            ->middleware('can:employees.delete')
+            ->name('employees.destroy');
+
         // Users
         Route::get('users', [UserController::class, 'index'])
             ->middleware('can:users.view')

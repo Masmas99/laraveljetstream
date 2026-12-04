@@ -11,6 +11,8 @@ class PermissionFeature
      */
     public const ORDER = [
         'dashboard',
+        'chat',
+        'employees',
         'users',
         'roles',
         'permissions',
@@ -21,6 +23,8 @@ class PermissionFeature
      */
     public const LABELS = [
         'dashboard' => 'Dashboard',
+        'chat' => 'Chat',
+        'employees' => 'Karyawan',
         'users' => 'Pengguna',
         'roles' => 'Roles',
         'permissions' => 'Permissions',
@@ -31,6 +35,8 @@ class PermissionFeature
      */
     public const DESCRIPTIONS = [
         'dashboard' => 'Akses ke ringkasan dan halaman utama aplikasi.',
+        'chat' => 'Percakapan langsung antar pengguna panel admin.',
+        'employees' => 'Kelola data karyawan, NIK, dan alamat.',
         'users' => 'Kelola akun pengguna dan role yang diberikan.',
         'roles' => 'Atur kumpulan permission untuk setiap role.',
         'permissions' => 'Kelola daftar aksi yang tersedia di aplikasi.',
@@ -41,6 +47,7 @@ class PermissionFeature
      */
     public const ACTION_ORDER = [
         'view',
+        'send',
         'create',
         'update',
         'delete',
@@ -54,6 +61,7 @@ class PermissionFeature
      */
     public const ACTION_LABELS = [
         'view' => 'Lihat',
+        'send' => 'Kirim',
         'create' => 'Tambah',
         'update' => 'Ubah',
         'delete' => 'Hapus',

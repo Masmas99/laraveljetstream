@@ -30,6 +30,7 @@ class AdminPanelTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->get('/dashboard')->assertForbidden();
+        $this->actingAs($user)->get('/admin/employees')->assertForbidden();
         $this->actingAs($user)->get('/admin/users')->assertForbidden();
         $this->actingAs($user)->get('/admin/roles')->assertForbidden();
         $this->actingAs($user)->get('/admin/permissions')->assertForbidden();
@@ -52,6 +53,8 @@ class AdminPanelTest extends TestCase
         $permission = Permission::findByName('users.view', 'web');
 
         $this->actingAs($admin)->get('/dashboard')->assertOk();
+        $this->actingAs($admin)->get('/admin/employees')->assertOk();
+        $this->actingAs($admin)->get('/admin/employees/create')->assertOk();
         $this->actingAs($admin)->get('/admin/users')->assertOk();
         $this->actingAs($admin)->get('/admin/users/create')->assertOk();
         $this->actingAs($admin)->get("/admin/users/{$admin->id}/edit")->assertOk();

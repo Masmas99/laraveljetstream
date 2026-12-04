@@ -167,6 +167,9 @@ class AdminSpaTest extends TestCase
             ->set('search', 'pengguna')
             ->assertSee('users.view')
             ->assertDontSee('roles.view')
+            ->set('search', 'karyawan')
+            ->assertSee('employees.view')
+            ->assertDontSee('users.view')
             ->set('search', 'tidak-ada-menu-ini')
             ->assertSee('Menu tidak ditemukan');
     }
