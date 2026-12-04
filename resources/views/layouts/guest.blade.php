@@ -18,6 +18,8 @@
         @livewireStyles
     </head>
     <body>
+        <x-flash-data :validation="false" />
+
         <div class="font-sans text-gray-900 antialiased">
             {{ $slot }}
         </div>
